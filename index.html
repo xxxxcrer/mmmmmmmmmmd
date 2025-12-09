@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¿Quieres saber un secreto?</title>
+  <style>
+    :root{
+      --bg-dark: #0b0b12;
+      --accent1: #ff7ab6;
+      --accent2: #7ad3ff;
+      --white: #ffffff;
+      --glass: rgba(255,255,255,0.06);
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg-dark);
+      color:var(--white);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Layout */
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      box-sizing:border-box;
+      transition:background 800ms ease;
+      background: radial-gradient(circle at 10% 10%, rgba(255,122,182,0.06), transparent 8%),
+                  radial-gradient(circle at 90% 90%, rgba(122,211,255,0.04), transparent 12%),
+                  var(--bg-dark);
+    }
+
+    .card{
+      width:100%;
+      max-width:760px;
+      border-radius:14px;
+      padding:36px;
+      text-align:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      position:relative;
+      overflow:hidden;
+    }
+
+    h1{
+      margin:0 0 18px 0;
+      font-size:28px;
+      letter-spacing:0.2px;
+    }
+    p.lead{
+      margin:0 0 28px 0;
+      color: rgba(255,255,255,0.78);
+    }
+
+    /* Button */
+    .btn{
+      display:inline-block;
+      padding:14px 22px;
+      font-weight:600;
+      font-size:16px;
+      border-radius:10px;
+      cursor:pointer;
+      border: none;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      color: #061021;
+      box-shadow: 0 8px 20px rgba(122,211,255,0.08), 0 2px 6px rgba(0,0,0,0.4);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+    .btn:active{ transform: translateY(2px); }
+    .btn:focus{ outline: 3px solid rgba(122,211,255,0.16); }
+
+    /* Hidden reveal area */
+    .reveal{
+      margin-top:28px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+
+    .secret-box{
+      width:100%;
+      max-width:620px;
+      padding:22px;
+      border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      color:var(--white);
+      transform: translateY(10px);
+      opacity:0;
+      transition: all 550ms cubic-bezier(.2,.9,.2,1);
+    }
+    .secret-box.visible{
+      transform: translateY(0);
+      opacity:1;
+    }
+
+    .typing{
+      font-size:20px;
+      line-height:1.45;
+      white-space:pre-wrap;
+      text-align:center;
+    }
+
+    /* small "ask" buttons */
+    .choices{
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .choice{
+      background:var(--glass);
+      padding:10px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.03);
+      cursor:pointer;
+      color:var(--white);
+      font-weight:600;
+    }
+    .choice:hover{ transform:translateY(-3px); transition:transform 160ms ease; }
+
+    /* Heart */
+    .heart{
+      display:inline-block;
+      width:46px;
+      height:46px;
+      margin-left:10px;
+      vertical-align:middle;
+      transform:scale(0.9);
+      transition: transform 300ms ease;
+    }
+    .heart svg{ width:100%; height:100%; display:block; filter: drop-shadow(0 6px 14px rgba(255,90,140,0.12)); }
+
+    /* Confetti dots */
+    .confetti{
+      pointer-events:none;
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+    }
+    .confetti .c{
+      position:absolute;
+      width:10px;height:10px;
+      border-radius:2px;
+      opacity:0.95;
+      transform: translateY(-20vh) rotate(0deg);
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall{
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0.95; }
+    }
+
+    /* small responsiveness */
+    @media (max-width:420px){
+      h1{ font-size:22px; }
+      .btn{ width:100%; padding:14px; }
+      .secret-box{ padding:18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">¿Quieres saber un secreto?</h1>
+      <p class="lead">Tengo algo que llevo queriendo decirte. Si quieres escucharlo, haz clic en el botón.</p>
+
+      <button class="btn" id="revealBtn" aria-controls="secret" aria-expanded="false">Haz clic para ver mi secreto</button>
+
+      <div class="reveal" aria-live="polite">
+        <div id="secret" class="secret-box" role="region" aria-hidden="true">
+          <div class="typing" id="typing"></div>
+          <div class="choices" id="choices" style="display:none;">
+            <button class="choice" id="btnYes">Sí, quiero saberlo 😊</button>
+            <button class="choice" id="btnNo">Tal vez después</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+// Texto a mostrar (con tu nuevo mensaje)
+const lines = [
+  "Desde que llegaste a mi vida, todo tiene un brillo diferente.",
+  "",
+  "No sé en qué momento te convertiste en mi pensamiento favorito de cada día,",
+  "pero me encanta que así sea.",
+  "",
+  "Gracias por tu forma tan especial de hacerme sentir querido,",
+  "por tu cariño, por tu luz,",
+  "y por todos esos detalles que quizás tú no notas,",
+  "pero que para mí significan muchísimo.",
+  "",
+  "Quiero que sepas que contigo he encontrado una felicidad tranquila, sincera,",
+  "de esas que no se explican, solo se sienten.",
+  "",
+  "Me encanta tu risa, tus ocurrencias, tu manera de ver el mundo,",
+  "y la forma en la que me haces mejor sin siquiera intentarlo.",
+  "",
+  "No sé qué nos depare el futuro,",
+  "pero sé que quiero seguir tomándote la mano en cada paso.",
+  "",
+  "Gracias por ser tú, por estar,",
+  "por hacerme sentir tan afortunado.",
+  "",
+  "Te amo más de lo que mis palabras pueden decir.",
+  "",
+  "También te quería preguntar si...",
+  "",
+  "¿Quieres ser mi novia ❤️?"
+];
+
+    const revealBtn = document.getElementById('revealBtn');
+    const secretBox = document.getElementById('secret');
+    const typingEl = document.getElementById('typing');
+    const choicesEl = document.getElementById('choices');
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+    const confettiRoot = document.getElementById('confetti');
+    const wrap = document.getElementById('wrap');
+
+    // Small helper: type text line-by-line with pauses
+    function typeLines(lines, el){
+      el.textContent = "";
+      let lineIndex = 0;
+      let charIndex = 0;
+
+      return new Promise(resolve=>{
+        function step(){
+          if(lineIndex >= lines.length){
+            resolve();
+            return;
+          }
+          const line = lines[lineIndex] + (lineIndex < lines.length - 1 ? "\n" : "");
+          if(charIndex < line.length){
+            el.textContent += line.charAt(charIndex);
+            charIndex++;
+            // typing speed (ms)
+            const speed = 28 + Math.random()*40;
+            setTimeout(step, speed);
+          } else {
+            charIndex = 0;
+            lineIndex++;
+            // pause between lines
+            setTimeout(step, 380);
+          }
+        }
+        step();
+      });
+    }
+
+    // Show secret box with animation
+    function showSecret(){
+      secretBox.classList.add('visible');
+      secretBox.setAttribute('aria-hidden','false');
+    }
+
+    // Create confetti pieces
+    function spawnConfetti(amount = 28){
+      const colors = ['#ff7ab6','#ffa7c8','#7ad3ff','#ffd27a','#b8ff8f','#e27bff'];
+      for(let i=0;i<amount;i++){
+        const d = document.createElement('div');
+        d.className='c';
+        d.style.left = Math.random()*100 + '%';
+        d.style.top = (Math.random()*-10) + 'vh';
+        d.style.background = colors[Math.floor(Math.random()*colors.length)];
+        const size = 6 + Math.random()*14;
+        d.style.width = size+'px';
+        d.style.height = size+'px';
+        d.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+        const duration = 3000 + Math.random()*2600;
+        d.style.animationDuration = duration + 'ms';
+        d.style.transform = `translateY(-20vh) rotate(${Math.random()*360}deg)`;
+        confettiRoot.appendChild(d);
+        // remove after animation
+        setTimeout(()=> d.remove(), duration + 600);
+      }
+    }
+
+    // When reveal button clicked
+    revealBtn.addEventListener('click', async ()=>{
+      revealBtn.disabled = true;
+      revealBtn.setAttribute('aria-expanded','true');
+      // change background to brighter
+      wrap.style.background = 'linear-gradient(120deg, rgba(255,122,182,0.06), rgba(122,211,255,0.04)), radial-gradient(circle at 20% 20%, rgba(255,122,182,0.06), transparent 8%), linear-gradient(180deg, rgba(2,6,23,0.5), rgba(1,2,5,0.6))';
+      showSecret();
+      // typing the lines
+      await typeLines(lines, typingEl);
+
+      // show choices
+      choicesEl.style.display = 'flex';
+      // small confetti burst
+      spawnConfetti(20);
+    });
+
+    // If she clicks Yes
+    btnYes.addEventListener('click', ()=> {
+      // decorate message: add heart and confetti
+      typingEl.textContent = "¡Me hiciste muy feliz! ❤";
+      spawnConfetti(40);
+      // gentle pulse on card
+      secretBox.style.transform = 'scale(1.02)';
+      setTimeout(()=> secretBox.style.transform = '', 800);
+      // change reveal button text
+      revealBtn.textContent = "Gracias por escuchar";
+      // add tiny accessible announcement
+      secretBox.setAttribute('aria-label','Ella aceptó la invitación');
+    });
+
+    // If she clicks No
+    btnNo.addEventListener('click', ()=>{
+      typingEl.textContent = "ok no me quieres :( — ";
+      spawnConfetti(8);
+      revealBtn.textContent = "Gracias por leer";
+      secretBox.setAttribute('aria-label','Ella no aceptó ahora');
+    });
+
+    // Accessibility: allow Enter on reveal button
+    revealBtn.addEventListener('keyup', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){ revealBtn.click(); }
+    });
+  </script>
+</body>
+</html>
